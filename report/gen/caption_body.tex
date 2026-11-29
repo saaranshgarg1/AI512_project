@@ -1,0 +1,10 @@
+\begin{tabular}{lccccccc}
+\toprule
+Captioner & BLEU-4 & ROUGE-L & CIDEr & Len & Green claims & Green contra. & Dry contra. \\
+\midrule
+Zero-shot BLIP & 0.002 & 0.170 & 0.005 & 9.3 & 22.8 & 13.9 & 6.9 \\
+LoRA, text+vision & 0.164 & 0.343 & 0.053 & 59.5 & 47.7 & 57.3 & 20.9 \\
+LoRA, text only & 0.157 & 0.328 & 0.039 & 61.2 & 31.7 & 59.5 & 20.5 \\
+Teacher (Llama3-LLaVA) captions & -- & -- & -- & -- & 38.0 & 39.9 & 16.1 \\
+\bottomrule
+\end{tabular}

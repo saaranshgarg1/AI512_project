@@ -1,0 +1,18 @@
+\begin{table*}[t]\centering\small
+\caption{LoRA configuration ablations (fold 0, hedge targets).}\label{tab:ablate}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccccc}
+\toprule
+Configuration & Acc & Acc$_{amb}$ & Hedge$_{amb}$ & Hedge F1 & AUROC$_{unc}$ \\
+\midrule
+r16, text+vision, lr 2e-4, x4 oversample (default) & 92.4 & 63.6 & 71.6 & 0.462 & 0.896 \\
+text-only targets & 89.8 & 60.3 & 63.4 & 0.392 & 0.850 \\
+rank 4 & 91.8 & 63.7 & 73.4 & 0.439 & 0.880 \\
+rank 64 & 93.1 & 66.5 & 74.3 & 0.468 & 0.900 \\
+lr 5e-5 & 91.4 & 62.2 & 66.3 & 0.418 & 0.866 \\
+no oversampling of ambiguous & 92.5 & 63.6 & 26.3 & 0.362 & 0.891 \\
+(NDVI,R,G) false-colour input & 93.5 & 69.1 & 73.4 & 0.495 & 0.918 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}

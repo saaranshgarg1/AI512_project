@@ -1,0 +1,38 @@
+{
+ "task": "vqa",
+ "fold": 2,
+ "n": 8000,
+ "adapter": "/kaggle/input/notebooks/saaranshgarg/agri-ssl4eo-gpu/runs/vqa_collapse_f2",
+ "perturb": null,
+ "paraphrase": false,
+ "acc_clear": 0.9530905077262694,
+ "acc_all_hard": 0.922125,
+ "hedge_rate_amb": 0.0,
+ "hedge_rate_clear": 0.0,
+ "overclaim_rate": 0.077875,
+ "per_qtype_acc": {
+  "bare": 0.932,
+  "crop_major": 0.921,
+  "drydown": 0.842,
+  "grass": 0.917,
+  "green": 0.946,
+  "water": 0.959
+ },
+ "acc_amb": 0.6236702127659575,
+ "hedge_precision": 0.0,
+ "hedge_recall": 0.0,
+ "hedge_f1": 0.0,
+ "coverage": 1.0,
+ "selective_acc": 0.922125,
+ "confident_error_rate_by_margin": {
+  "<1": 0.37632978723404253,
+  "1-2": 0.12051077414205906,
+  "2-4": 0.048204787234042555,
+  ">=4": 0.014730498828255775
+ },
+ "auroc_amb_posthoc_margin": 0.8498445829517167,
+ "auroc_amb_p_uncertain": 0.7047844819994363,
+ "posthoc_rate": 0.09489949733654429,
+ "posthoc_hedge_f1": 0.3492063492063492,
+ "posthoc_selective_acc": 0.9573204419889503
+}

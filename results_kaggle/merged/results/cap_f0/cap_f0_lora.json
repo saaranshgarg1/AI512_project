@@ -1,0 +1,20 @@
+{
+ "task": "cap",
+ "fold": 0,
+ "n": 600,
+ "adapter": "/kaggle/working/runs/cap_f0",
+ "perturb": null,
+ "paraphrase": false,
+ "BLEU4": 0.1643531903572326,
+ "ROUGE_L": 0.3434990391656871,
+ "CIDEr": 0.0526201457985551,
+ "mean_len": 59.501666666666665,
+ "teacher_green_claims": 0.38,
+ "teacher_green_contradicted": 0.3991228070175439,
+ "teacher_dry_claims": 0.4766666666666667,
+ "teacher_dry_contradicted": 0.16083916083916083,
+ "model_green_claims": 0.4766666666666667,
+ "model_green_contradicted": 0.5734265734265734,
+ "model_dry_claims": 0.5183333333333333,
+ "model_dry_contradicted": 0.2090032154340836
+}

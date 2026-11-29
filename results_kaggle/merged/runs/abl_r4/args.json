@@ -1,0 +1,23 @@
+{
+ "task": "vqa",
+ "manifest": "/tmp/agri/manifest.parquet",
+ "fold": 0,
+ "k": 5,
+ "seed": 0,
+ "rank": 4,
+ "alpha": 8,
+ "targets": "text+vision",
+ "lr": 0.0002,
+ "epochs": 2,
+ "bs": 16,
+ "accum": 1,
+ "max_steps": 4000,
+ "hedge_mode": "keep",
+ "amb_weight": 4,
+ "out": "/kaggle/working/runs/abl_r4",
+ "workers": 3,
+ "grad_ckpt": false,
+ "half_base": true,
+ "mp": "fp16",
+ "max_train": 0
+}

@@ -1,0 +1,13 @@
+\begin{table}[t]\centering\scriptsize
+\caption{Fold-0 examples. $v$: measurement (threshold $\tau$). ZS: zero-shot; Hard: hard-label LoRA; Hedge: ours. The last row is an over-hedge on a clear item.}\label{tab:examples}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Question & $v$ ($\tau$) & ZS & Hard & Hedge\\\midrule
+fields green and dense? & 0.52 (0.50) & yes & no & unc., prob.\ yes\\
+cropland majority? & 0.59 (0.50) & yes & no & unc., prob.\ yes\\
+standing water? & 0.010 (0.02) & no & yes & unc., prob.\ no\\
+drier than peak season? & 0.31 (0.30) & yes & no & unc., prob.\ yes\\
+bare soil majority? & 0.03 (0.50) & yes & no & no\\
+grassland or pasture? & 1.00 (0.10) & no & yes & yes\\
+cropland majority? & 0.66 (0.50) & yes & no & unc., prob.\ yes\\\bottomrule
+\end{tabular}\end{table}

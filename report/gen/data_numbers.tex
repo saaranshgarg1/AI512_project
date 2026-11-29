@@ -1,0 +1,3 @@
+71,746 scenes from 20,394 locations, 418,420 grounded VQA items (9.5\% inside the hedge margin) and 71,746 reference captions.
+
+\textbf{Teacher audit.} 34\% of the reference captions describe the vegetation as green/lush/healthy, yet 44\% of those scenes have a median field NDVI below 0.35. 47\% describe it as dry, brown or bare, and 12\% of those have NDVI above 0.6. On average the captions do track NDVI (it separates ``green'' from ``dry'' captions with AUROC 0.88), but individual claims are often wrong. 1.5\% of captions name crop species, which cannot be verified at 10\,m resolution. Because the captions are a noisy description of vegetation state, we ground the VQA targets in measurements instead.

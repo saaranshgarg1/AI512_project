@@ -1,0 +1,14 @@
+\begin{table*}[t]\centering\small
+\caption{Grounded VQA on held-out spatial fold 0. Acc uses the polarity of the answer (hedged answers count by their lean). Hedge$_{amb}$/Hedge$_{clear}$: how often the model hedges on ambiguous/clear items. AUROC: ranking ambiguous above clear items by the post-hoc yes/no margin vs.\ by P(\texttt{uncertain}).}\label{tab:main}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccccccccc}
+\toprule
+Model & Acc & Acc$_{clear}$ & Acc$_{amb}$ & Hedge$_{amb}$ & Hedge$_{clear}$ & Hedge F1 & Sel.\ acc & Cov. & AUROC$_{margin}$ & AUROC$_{unc}$ \\
+\midrule
+Zero-shot BLIP & 64.9 & 66.0 & 54.2 & 0.0 & 0.0 & 0.000 & 64.9 & 100.0 & 0.527 & 0.524 \\
+LoRA, hard targets & 92.1 & 95.1 & 63.0 & 0.0 & 0.0 & 0.000 & 92.1 & 100.0 & 0.856 & 0.738 \\
+LoRA, hedge targets (ours) & 92.4 & 95.4 & 63.6 & 71.6 & 14.2 & 0.462 & 97.5 & 80.4 & 0.854 & 0.896 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}

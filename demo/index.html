@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agri VQA — LoRA-BLIP demo</title>
+<style>
+  :root {
+    --bg:        #0b0e0c;
+    --panel:     #121614;
+    --panel-2:   #171c19;
+    --line:      #242b27;
+    --line-soft: #1b211e;
+    --ink:       #e8ece9;
+    --ink-2:     #9aa8a0;
+    --ink-3:     #6b7a72;
+    --yes:       #5ec98a;
+    --no:        #e8735f;
+    --hedge:     #e0a94a;
+    --accent:    #c9d96b;
+    --focus:     #c9d96b;
+    --radius:    10px;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection { background: var(--accent); color: #0b0e0c; }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* ---------- shell ---------- */
+
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 32px 64px;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 28px;
+  }
+
+  h1 {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+
+  h1 span {
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--ink-2);
+    text-transform: uppercase;
+  }
+
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--ink-3);
+    flex: none;
+  }
+  .dot.ready { background: var(--yes); box-shadow: 0 0 0 3px rgba(94,201,138,.12); }
+  .dot.loading { background: var(--hedge); animation: pulse 1.4s ease-in-out infinite; }
+  .dot.error, .dot.off { background: var(--no); }
+
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
+
+  /* ---------- layout ---------- */
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; gap: 28px; }
+    .wrap { padding: 20px 18px 48px; }
+  }
+
+  /* ---------- image ---------- */
+
+  .frame {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 1;
+  }
+
+  .frame img {
+    width: 100%; height: 100%;
+    display: block;
+    object-fit: cover;
+    image-rendering: auto;
+  }
+
+  .frame .loading-veil {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    background: var(--panel);
+    color: var(--ink-3);
+    font-family: var(--mono);
+    font-size: 12px;
+    transition: opacity .35s ease;
+  }
+  .frame .loading-veil[hidden] { display: none; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .meta b { color: var(--ink-2); font-weight: 500; }
+
+  /* ---------- controls ---------- */
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .chip {
+    appearance: none;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .16s ease, color .16s ease, border-color .16s ease;
+  }
+  .chip:hover { background: var(--panel-2); color: var(--ink); border-color: #313a35; }
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0b0e0c;
+    font-weight: 550;
+  }
+
+  .ask-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    padding: 10px 13px;
+    caret-color: var(--accent);
+  }
+  input[type="text"]::placeholder { color: var(--ink-3); }
+  input[type="text"]:hover { border-color: #313a35; }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .16s ease, border-color .16s ease, opacity .16s ease;
+  }
+  .btn:hover:not(:disabled) { background: var(--panel-2); border-color: #313a35; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0b0e0c;
+    font-weight: 600;
+  }
+  .btn.primary:hover:not(:disabled) { background: #d6e57a; border-color: #d6e57a; }
+
+  .btn.ghost { background: transparent; }
+
+  /* ---------- answer ---------- */
+
+  .answer-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 22px;
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .answer-q {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    line-height: 1.4;
+  }
+
+  .answer-main {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .answer-text {
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .answer-text.yes   { color: var(--yes); }
+  .answer-text.no    { color: var(--no); }
+  .answer-text.hedge { color: var(--hedge); }
+  .answer-text.other { color: var(--ink); }
+
+  .answer-note {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .answer-empty {
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+
+  /* ---------- caption ---------- */
+
+  .caption-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 26px;
+  }
+
+  .caption-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 0;
+  }
+  .caption-head.open { margin-bottom: 12px; }
+
+  .caption-title {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  .caption-out {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .caption-note {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    margin-top: 8px;
+    letter-spacing: 0.01em;
+  }
+
+  /* ---------- ground truth ---------- */
+
+  .gt-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .gt-list { display: flex; flex-direction: column; }
+
+  .gt-row {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) 74px;
+    gap: 14px;
+    align-items: center;
+    padding: 11px 0;
+    border-top: 1px solid var(--line-soft);
+  }
+  .gt-row:first-child { border-top: none; }
+
+  .gt-name {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    letter-spacing: 0.01em;
+  }
+
+  .gt-bar-wrap { position: relative; }
+
+  .gt-bar {
+    position: relative;
+    height: 6px;
+    background: var(--panel-2);
+    border-radius: 3px;
+    overflow: visible;
+  }
+
+  .gt-margin {
+    position: absolute;
+    top: 0; bottom: 0;
+    background: rgba(224,169,74,.16);
+    border-radius: 3px;
+  }
+
+  .gt-fill {
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    background: var(--ink-2);
+    border-radius: 3px;
+    transition: width .55s cubic-bezier(.16,1,.3,1);
+  }
+  .gt-fill.amb { background: var(--hedge); }
+
+  .gt-thresh {
+    position: absolute;
+    top: -3px; bottom: -3px;
+    width: 1.5px;
+    background: var(--ink);
+    opacity: .55;
+    border-radius: 1px;
+  }
+
+  .gt-scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--ink-3);
+    margin-top: 5px;
+    opacity: .75;
+  }
+
+  .gt-val {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-align: right;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gt-val .amb-tag {
+    display: block;
+    font-size: 9.5px;
+    color: var(--hedge);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .gt-answer {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    padding-left: 106px;
+    margin-top: -4px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .gt-answer .tag {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--panel-2);
+    color: var(--ink-2);
+  }
+  .gt-answer .tag.yes   { color: var(--yes); }
+  .gt-answer .tag.no    { color: var(--no); }
+  .gt-answer .tag.hedge { color: var(--hedge); }
+
+  @media (max-width: 620px) {
+    .gt-row { grid-template-columns: 78px minmax(0,1fr) 62px; gap: 10px; }
+    .gt-answer { padding-left: 88px; }
+    .answer-text { font-size: 21px; }
+  }
+
+  /* ---------- teacher caption ---------- */
+
+  details.teacher {
+    margin-top: 26px;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  details.teacher summary {
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    list-style: none;
+  }
+  details.teacher summary::-webkit-details-marker { display: none; }
+  details.teacher summary:hover { color: var(--ink-2); }
+  details.teacher[open] summary { margin-bottom: 12px; }
+
+  .teacher-body {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    max-width: 72ch;
+  }
+  .teacher-body p { margin: 0 0 10px; }
+  .teacher-body .q { color: var(--ink-3); font-size: 12px; }
+
+  .err {
+    background: rgba(232,115,95,.08);
+    border: 1px solid rgba(232,115,95,.3);
+    color: #f0a094;
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .err[hidden] { display: none; }
+
+  .spinner {
+    display: inline-block;
+    width: 11px; height: 11px;
+    border: 1.5px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: -1px;
+  }
+  @keyframes spin { to { transform: rotate(360deg) } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Agri VQA <span>· LoRA-BLIP, held-out spatial fold</span></h1>
+    <div class="status">
+      <span class="dot" id="dot"></span>
+      <span id="status-text">connecting</span>
+    </div>
+  </header>
+
+  <div class="err" id="err" hidden></div>
+
+  <div class="grid">
+
+    <!-- left: image -->
+    <div>
+      <div class="frame">
+        <div class="loading-veil" id="veil">loading image</div>
+        <img id="img" alt="Sentinel-2 agricultural scene" />
+      </div>
+      <div class="meta" id="meta"></div>
+    </div>
+
+    <!-- right: interaction -->
+    <div>
+
+      <p class="section-label">Ask a question</p>
+      <div class="presets" id="presets"></div>
+
+      <div class="ask-row">
+        <input type="text" id="q" placeholder="or type your own question…" autocomplete="off" spellcheck="false">
+        <button class="btn primary" id="ask">Ask</button>
+      </div>
+
+      <div class="answer-box" id="answer-box">
+        <div class="answer-empty">Pick a question above, or type one.</div>
+      </div>
+
+      <div class="caption-box">
+        <div class="caption-head" id="cap-head">
+          <span class="caption-title">Caption</span>
+          <button class="btn ghost" id="cap">Caption this image</button>
+        </div>
+        <div id="cap-body"></div>
+      </div>
+
+      <div class="gt-head">
+        <p class="section-label" style="margin:0">Ground truth</p>
+        <button class="btn ghost" id="next" style="padding:6px 12px;font-size:12px">New image</button>
+      </div>
+      <div class="gt-list" id="gt"></div>
+
+      <details class="teacher">
+        <summary>Teacher caption &amp; free-form QA</summary>
+        <div class="teacher-body" id="teacher"></div>
+      </details>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let current = null;
+let busy = false;
+
+const LABEL = {
+  crop_major: "crop_major", grass: "grass", water: "water",
+  green: "green", bare: "bare", drydown: "drydown",
+};
+
+function showErr(msg) {
+  const e = $("err");
+  if (!msg) { e.hidden = true; return; }
+  e.hidden = false;
+  e.textContent = msg;
+}
+
+async function poll() {
+  try {
+    const r = await fetch("/api/status");
+    const s = await r.json();
+    $("dot").className = "dot " + s.state;
+    $("status-text").textContent =
+      s.state === "ready" ? "model ready · " + s.device
+      : s.state === "loading" ? "loading model"
+      : s.state === "off" ? "model off"
+      : "model error";
+    if (s.state === "error") showErr(s.error);
+    if (s.state === "loading") setTimeout(poll, 1500);
+  } catch {
+    $("dot").className = "dot error";
+    $("status-text").textContent = "server unreachable";
+  }
+}
+
+function renderMeta(d) {
+  $("meta").innerHTML = [
+    ["lat", d.lat.toFixed(3)], ["lon", d.lon.toFixed(3)],
+    ["NDVI", d.ndvi_med.toFixed(3)], ["peak", d.ndvi_peak.toFixed(3)],
+    ["crop", (d.crop_frac * 100).toFixed(0) + "%"],
+    ["range", (d.range_frac * 100).toFixed(0) + "%"],
+  ].map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join("");
+}
+
+function renderPresets(d) {
+  $("presets").innerHTML = d.qtypes.map((q) =>
+    `<button class="chip" data-q="${q.question.replace(/"/g, "&quot;")}" aria-pressed="false">${LABEL[q.qtype]}</button>`
+  ).join("");
+  $("presets").querySelectorAll(".chip").forEach((b) => {
+    b.onclick = () => {
+      $("presets").querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", "true");
+      $("q").value = b.dataset.q;
+      ask();
+    };
+  });
+}
+
+function renderGT(d) {
+  $("gt").innerHTML = d.qtypes.map((q) => {
+    const v = q.measure;
+    const has = v !== null && v !== undefined;
+    const pct = has ? Math.max(0, Math.min(1, v)) * 100 : 0;
+    const thr = q.threshold;
+    const mar = q.margin;
+    const lo = thr !== null ? Math.max(0, thr - mar) * 100 : 0;
+    const hi = thr !== null ? Math.min(1, thr + mar) * 100 : 0;
+    const n = q.norm || "";
+    return `
+      <div class="gt-row">
+        <div class="gt-name">${q.qtype}</div>
+        <div class="gt-bar-wrap">
+          <div class="gt-bar">
+            ${thr !== null ? `<div class="gt-margin" style="left:${lo}%;width:${hi - lo}%"></div>` : ""}
+            <div class="gt-fill ${q.ambiguous ? "amb" : ""}" style="width:${pct}%"></div>
+            ${thr !== null ? `<div class="gt-thresh" style="left:${thr * 100}%"></div>` : ""}
+          </div>
+          <div class="gt-scale"><span>0</span><span>1</span></div>
+        </div>
+        <div class="gt-val">
+          ${has ? v.toFixed(3) : "—"}
+          ${q.ambiguous ? '<span class="amb-tag">in margin</span>' : ""}
+        </div>
+        <div class="gt-answer">
+          <span class="tag ${n}">${q.answer}</span>
+          <span>hard label: ${q.hard_answer}</span>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderTeacher(d) {
+  const parts = [];
+  if (d.caption) parts.push(`<p>${escapeHtml(d.caption)}</p>`);
+  (d.llava || []).forEach((x) => {
+    parts.push(`<p class="q">${escapeHtml(x.q)}</p><p>${escapeHtml(x.a)}</p>`);
+  });
+  $("teacher").innerHTML = parts.join("") || "<p>No teacher text for this image.</p>";
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function newImage() {
+  showErr("");
+  $("veil").hidden = false;
+  $("answer-box").innerHTML = '<div class="answer-empty">Pick a question above, or type one.</div>';
+  $("cap-body").innerHTML = "";
+  $("cap-head").classList.remove("open");
+  $("q").value = "";
+  try {
+    const r = await fetch("/api/image");
+    const d = await r.json();
+    current = d;
+    const img = $("img");
+    img.onload = () => { $("veil").hidden = true; };
+    img.src = d.url + "?t=" + Date.now();
+    renderMeta(d);
+    renderPresets(d);
+    renderGT(d);
+    renderTeacher(d);
+  } catch (e) {
+    showErr("Could not load image: " + e.message);
+    $("veil").hidden = true;
+  }
+}
+
+async function ask() {
+  const q = $("q").value.trim();
+  if (!q || !current || busy) return;
+  busy = true;
+  $("ask").disabled = true;
+  $("answer-box").innerHTML =
+    `<div class="answer-q">${escapeHtml(q)}</div>
+     <div class="answer-main"><span class="answer-text other"><span class="spinner"></span></span></div>`;
+  try {
+    const r = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ img: current.img, question: q }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "request failed");
+    const cls = d.norm.startsWith("hedge") ? "hedge"
+      : d.norm === "yes" ? "yes" : d.norm === "no" ? "no" : "other";
+    $("answer-box").innerHTML =
+      `<div class="answer-q">${escapeHtml(q)}</div>
+       <div class="answer-main">
+         <span class="answer-text ${cls}">${escapeHtml(d.answer)}</span>
+         <span class="answer-note">${d.ms} ms</span>
+       </div>`;
+  } catch (e) {
+    $("answer-box").innerHTML = `<div class="answer-empty">${escapeHtml(e.message)}</div>`;
+  } finally {
+    busy = false;
+    $("ask").disabled = false;
+  }
+}
+
+async function caption() {
+  if (!current || busy) return;
+  busy = true;
+  $("cap").disabled = true;
+  $("cap-head").classList.add("open");
+  $("cap-body").innerHTML = '<p class="caption-out"><span class="spinner"></span></p>';
+  try {
+    const r = await fetch("/api/caption", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ img: current.img }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "request failed");
+    $("cap-body").innerHTML =
+      `<p class="caption-out">${escapeHtml(d.caption)}</p>
+       <div class="caption-note">LoRA cap_f0 · r16 · ${d.ms} ms</div>`;
+  } catch (e) {
+    $("cap-body").innerHTML = `<p class="caption-out" style="color:var(--no)">${escapeHtml(e.message)}</p>`;
+  } finally {
+    busy = false;
+    $("cap").disabled = false;
+  }
+}
+
+$("ask").onclick = ask;
+$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+$("cap").onclick = caption;
+$("next").onclick = newImage;
+
+poll();
+newImage();
+</script>
+</body>
+</html>

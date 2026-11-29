@@ -1,0 +1,20 @@
+{
+ "task": "cap",
+ "fold": 0,
+ "n": 600,
+ "adapter": null,
+ "perturb": null,
+ "paraphrase": false,
+ "BLEU4": 0.001935635920117618,
+ "ROUGE_L": 0.16959907826730308,
+ "CIDEr": 0.005282025316638788,
+ "mean_len": 9.283333333333333,
+ "teacher_green_claims": 0.38,
+ "teacher_green_contradicted": 0.3991228070175439,
+ "teacher_dry_claims": 0.4766666666666667,
+ "teacher_dry_contradicted": 0.16083916083916083,
+ "model_green_claims": 0.22833333333333333,
+ "model_green_contradicted": 0.1386861313868613,
+ "model_dry_claims": 0.04833333333333333,
+ "model_dry_contradicted": 0.06896551724137931
+}

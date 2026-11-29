@@ -1,0 +1,20 @@
+{
+ "id": "saaranshgarg/agri-ssl4eo-eval",
+ "title": "agri-ssl4eo-eval",
+ "code_file": "run.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": true,
+ "dataset_sources": [
+  "saaranshgarg/agri-ssl4eo-manifest"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [
+  "saaranshgarg/agri-ssl4eo-prep",
+  "saaranshgarg/agri-ssl4eo-gpu"
+ ],
+ "model_sources": [],
+ "machine_shape": "NvidiaTeslaT4"
+}

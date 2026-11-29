@@ -1,0 +1,13 @@
+\begin{table*}[t]\centering\small
+\caption{Spatial-block cross-validation (mean $\pm$ std over folds; 1$^\circ$ blocks, re-drawn each run).}\label{tab:cv}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccccccc}
+\toprule
+Targets & Folds & Acc & Acc$_{amb}$ & Hedge$_{amb}$ & Hedge F1 & Sel.\ acc & AUROC$_{margin}$ & AUROC$_{unc}$ \\
+\midrule
+Hard targets & 5 & 92.2 $\pm$ 0.2 & 63.3 $\pm$ 0.6 & 0.0 $\pm$ 0.0 & 0.000 $\pm$ 0.000 & 92.2 $\pm$ 0.2 & 0.854 $\pm$ 0.004 & 0.712 $\pm$ 0.026 \\
+Hedge targets (ours) & 5 & 92.6 $\pm$ 0.2 & 64.6 $\pm$ 0.9 & 71.9 $\pm$ 2.0 & 0.461 $\pm$ 0.007 & 97.5 $\pm$ 0.3 & 0.858 $\pm$ 0.003 & 0.895 $\pm$ 0.002 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}

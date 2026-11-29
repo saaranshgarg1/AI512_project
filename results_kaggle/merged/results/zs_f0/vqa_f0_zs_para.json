@@ -1,0 +1,38 @@
+{
+ "task": "vqa",
+ "fold": 0,
+ "n": 8000,
+ "adapter": null,
+ "perturb": null,
+ "paraphrase": true,
+ "acc_clear": 0.6270672546857773,
+ "acc_all_hard": 0.620375,
+ "hedge_rate_amb": 0.0,
+ "hedge_rate_clear": 0.0,
+ "overclaim_rate": 0.379625,
+ "per_qtype_acc": {
+  "bare": 0.57,
+  "crop_major": 0.491,
+  "drydown": 0.507,
+  "grass": 0.418,
+  "green": 0.78,
+  "water": 0.933
+ },
+ "acc_amb": 0.5551075268817204,
+ "hedge_precision": 0.0,
+ "hedge_recall": 0.0,
+ "hedge_f1": 0.0,
+ "coverage": 1.0,
+ "selective_acc": 0.620375,
+ "confident_error_rate_by_margin": {
+  "<1": 0.44489247311827956,
+  "1-2": 0.2488,
+  "2-4": 0.31314475873544095,
+  ">=4": 0.48450516494501833
+ },
+ "auroc_amb_posthoc_margin": 0.5377276758722481,
+ "auroc_amb_p_uncertain": 0.48528312868252893,
+ "posthoc_rate": 0.09604452970962869,
+ "posthoc_hedge_f1": 0.09037328094302555,
+ "posthoc_selective_acc": 0.634197034778994
+}

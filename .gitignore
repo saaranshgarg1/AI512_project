@@ -1,0 +1,14 @@
+/.claude
+/.mcp.json
+/.venv
+/data
+
+__pycache__/
+*.pyc
+
+# local scratch runs (Kaggle output lives in results_kaggle/merged)
+/runs
+/results
+
+# submission archive (contents are tracked individually)
+*.zip
